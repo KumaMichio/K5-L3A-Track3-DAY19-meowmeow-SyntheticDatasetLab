@@ -18,6 +18,13 @@ Họ tên đầy đủ và MSSV của mọi thành viên. Nhóm một người c
 Vai do nhóm tự chia theo hai phần của lab:
 
 - **Environment:** task, `reset` / action / `step`, chỗ model làm việc.
+
+  | Khái niệm | Nằm ở đâu trong `lab19_tkb/` |
+  |---|---|
+  | `reset` (giao đề mới) | `gen.py` sinh đề theo seed và mức khó, `prompt.py` dựng prompt tiếng Việt |
+  | action | Lịch JSON model trả về: `{"lich": [{"lop", "thu", "ca", "phong"}, ...]}` |
+  | `step` (chấm action) | `verify.py`: `verify(đề, output)` trả PASS/FAIL kèm danh sách mã lỗi |
+  | Vòng chạy | `run.py` gọi model qua Ollama nhiều lượt mỗi đề, `stats.py` chấm lại toàn bộ log |
 - **Verifier:** code trả PASS hoặc FAIL kèm lý do, và một ca đã thử lừa verifier (kết quả, và cách vá nếu lách được).
 - **Dataset và README:** số lượt sinh, số giữ, vài mẫu bị loại kèm lý do, giới hạn còn thiếu.
 
