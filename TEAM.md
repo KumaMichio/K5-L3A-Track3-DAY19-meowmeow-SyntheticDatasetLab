@@ -6,8 +6,8 @@ Hai phần: **environment** (task + verifier) và **dataset** (sinh → chấm �
 
 ## Thông tin nhóm
 
-- Tên nhóm (`TenNhom`, không dấu, không khoảng trắng):
-- Lớp: `L3A` / `L3B`
+- Tên nhóm (`TenNhom`, không dấu, không khoảng trắng): meowmeow
+- Lớp: L3A
 - Nơi nộp (repo, notebook hoặc thư mục; hình thức tự do, miễn người khác mở ra và hiểu được): thư mục [`lab19_tkb/`](lab19_tkb/) trong repo https://github.com/KumaMichio/K5-L3A-Track3-DAY19-meowmeow-SyntheticDatasetLab (README: [`lab19_tkb/README.md`](lab19_tkb/README.md))
 - Task nhóm chọn: Xếp thời khoá biểu. Model nhận đề tiếng Việt (lớp, giáo viên, phòng có sức chứa, giờ giáo viên bận) và trả lịch dạng JSON. Verifier bằng code kiểm 5 luật (mỗi lớp đúng 1 lần, không trùng phòng, không trùng giáo viên, đủ sức chứa, tránh giờ bận). Giữ các lịch PASS làm dataset.
 
