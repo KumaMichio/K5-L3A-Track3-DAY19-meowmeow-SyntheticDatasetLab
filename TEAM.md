@@ -31,7 +31,7 @@ Vai do nhóm tự chia theo hai phần của lab:
 | STT | Họ và tên | MSSV | Vai |
 | --: | --------- | ---- | --- |
 |   1 | Phan Sỹ Hùng | 2A202603420 | Environment, Verifier, Dataset và README |
-|   2 |           |      |     |
+|   2 | Dương Minh Tân | 2A202603464 | Dataset và README (chạy qwen2.5:7b) |
 |   3 |           |      |     |
 
 ## Cá nhân
@@ -43,7 +43,7 @@ Mỗi thành viên tự viết một mục bên dưới (chép mẫu, đổi ti�
 ### Phần việc phụ trách
 
 Cả phần 1 (environment, verifier) và phần 2 (sinh, chấm, lọc), cùng README. Toàn bộ thư mục
-`lab19_tkb/`, trừ lượt chạy qwen2.5:7b (giao cho Tân theo `lab19_tkb/HANDOFF_TAN.md`).
+`lab19_tkb/`, trừ lượt chạy qwen2.5:7b (Tân làm theo `lab19_tkb/HANDOFF_TAN.md`, xem mục của Tân).
 
 ### Đóng góp cụ thể
 
@@ -67,7 +67,36 @@ Cả phần 1 (environment, verifier) và phần 2 (sinh, chấm, lọc), cùng 
 - Commit: `76af603` (code, verifier, thử lừa, pilot), `2a8ee40` (lượt chạy 3b, dataset, README).
 - Tính lại số liệu: `cd lab19_tkb && python test_verify.py && python attacks.py && python stats.py`.
   Lệnh cuối in ra 180 lượt, 61 PASS, 40 mẫu giữ lại (khớp `data/stats.md`).
-- Chưa chạy: qwen2.5:7b (máy GTX 1050 Ti 4 GB không đủ). Đã ghi trong README, mục Giới hạn.
+- qwen2.5:7b không chạy được trên máy GTX 1050 Ti 4 GB nên giao cho Tân chạy trên máy khác (xem mục DuongMinhTan).
+
+## DuongMinhTan-2A202603464
+
+### Phần việc phụ trách
+
+Phần 2 (sinh, chấm, lọc): chạy qwen2.5:7b trên cùng bộ 30 đề theo `lab19_tkb/HANDOFF_TAN.md`, chấm
+lại bằng `stats.py` và đưa số liệu 7b vào README. File: `lab19_tkb/data/runs_qwen2.5-7b.jsonl`, cập
+nhật `data/kept.jsonl`, `data/rejected_samples.jsonl`, `data/stats.md`, `README.md`.
+
+### Đóng góp cụ thể
+
+- **Chạy model:** qwen2.5:7b qua Ollama trên RTX 3050 Laptop 4 GB (một phần trên CPU), chạy thử 1 lượt
+  để đo tốc độ rồi chạy thật 30 đề × 6 lượt = 180 lượt, trung bình 19.3 giây/lượt. Không sửa
+  `gen.py`, `prompt.py` hay `data/instances.jsonl`, nên dùng đúng bộ đề `g2-de-0000` … `g2-kho-0009`
+  như lượt chạy 3b.
+- **Dataset:** 75/180 lượt PASS (de 60/60, vua 12/60, kho 3/60). Bỏ trùng còn 34 mẫu (23 de, 8 vua,
+  3 kho, từ 15 đề), không mẫu nào trùng lời giải cài sẵn. Gộp với 3b được 74 mẫu, phủ 17/30 đề.
+- **Vì sao loại:** 105 lượt FAIL, chủ yếu `CAPACITY` (93 lượt). `TEACHER_BUSY` chỉ còn 25 lượt (3b: 91),
+  nên model lớn hơn tránh giờ bận tốt hơn nhưng vẫn xếp lớp đông vào phòng nhỏ.
+- **Giới hạn tìm thêm:** `stats.py` bỏ trùng trong từng model, nên 1 lịch xuất hiện ở cả 3b và 7b.
+  Đã ghi trong README (bỏ trùng toàn bộ còn 73 mẫu).
+- **AI coding assistant:** chạy lệnh, kiểm số liệu và sửa README với sự hỗ trợ của Claude Code.
+
+### Bằng chứng
+
+- File log thô: `lab19_tkb/data/runs_qwen2.5-7b.jsonl` (180 dòng, mỗi dòng có prompt, output, seed, thời gian).
+- Tính lại số liệu: `cd lab19_tkb && python stats.py`. Phần qwen2.5:7b in ra 180 lượt, 75 PASS,
+  34 mẫu giữ lại; tổng dataset 74 mẫu (khớp `data/stats.md` và README).
+- Chạy lại lượt sinh (cần Ollama): `python run.py --model qwen2.5:7b --n 10 --k 6 --out data/runs_qwen2.5-7b.jsonl --instances data/instances.jsonl`.
 
 ## HoVaTen-MSSV
 

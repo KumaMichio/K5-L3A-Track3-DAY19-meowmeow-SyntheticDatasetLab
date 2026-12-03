@@ -13,6 +13,7 @@ python attacks.py                        # bảng tự thử lừa verifier (v1 
 python stats.py                          # chấm lại toàn bộ log, in số liệu, xuất dataset
 # Chạy model (cần Ollama):
 python run.py --model qwen2.5:3b --num-gpu 32 --n 10 --k 6 --out data/runs_qwen2.5-3b.jsonl
+python run.py --model qwen2.5:7b --n 10 --k 6 --out data/runs_qwen2.5-7b.jsonl --instances data/instances.jsonl
 ```
 
 `stats.py` **không** tin verdict nào lưu sẵn. Nó chấm lại từ output thô trong `data/runs_*.jsonl`,
@@ -36,7 +37,7 @@ nên mọi con số dưới đây đều tính lại được bằng lệnh `pyt
 | `data/rejected_samples.jsonl` | Mẫu bị loại, kèm mã lỗi |
 | `data/stats.md`, `data/attacks.md` | Output của `stats.py` và `attacks.py` |
 | `data/pilot_*` | Pilot trước khi chốt prompt và độ khó (xem mục Quá trình) |
-| `HANDOFF_TAN.md` | Hướng dẫn chạy thêm qwen2.5:7b trên máy khác |
+| `HANDOFF_TAN.md` | Hướng dẫn chạy qwen2.5:7b trên máy thứ hai (đã chạy) |
 
 ## Task
 
@@ -97,6 +98,33 @@ Model `qwen2.5:3b` (Ollama, GTX 1050 Ti, 32/36 layer trên GPU), prompt v2, temp
 - **Kiểm tay 2 mẫu.** `g2-vua-0003` (giữ lại): đúng cả 5 luật. `g2-vua-0001` (bị loại): xếp lớp 49 em
   và lớp 42 em vào phòng 25 chỗ, nên bị `CAPACITY`, đúng với verifier.
 
+### qwen2.5:7b
+
+Cùng 30 đề, cùng prompt v2, temperature 0.7, k = 6, tổng 180 lượt. Chạy trên máy thứ hai (RTX 3050
+Laptop 4 GB, model không vừa VRAM nên một phần chạy trên CPU), trung bình 19.3 giây/lượt.
+Nguồn: `data/stats.md`.
+
+| Mức | PASS / lượt | Pass rate | Đề có cả PASS lẫn FAIL | Kỳ vọng 1 − pᵏ − (1 − p)ᵏ | Đề luôn PASS | Đề luôn FAIL |
+|---|---|---|---|---|---|---|
+| de | 60/60 | 1.000 | 0/10 | 0.000 | 10 | 0 |
+| vua | 12/60 | 0.200 | 2/10 | 0.738 | 1 | 7 |
+| kho | 3/60 | 0.050 | 2/10 | 0.265 | 0 | 8 |
+| **Tổng** | **75/180** | **0.417** | **4/30** | | 11 | 15 |
+
+- **Dataset:** 75 lượt PASS. Bỏ trùng còn **34 mẫu**: 23 de, 8 vua, 3 kho, đến từ 15 đề.
+  Không mẫu nào trùng lời giải cài sẵn (0/34).
+- **Lỗi của 105 lượt FAIL:** `CAPACITY` có ở 93 lượt, `TEACHER_BUSY` ở 25, `ROOM_CLASH` ở 15,
+  `TEACHER_CLASH` ở 11. Không lượt nào lỗi `PARSE`, `SCHEMA` hay `BAD_SLOT`.
+- **So với 3b:** 7b giải hết mức de và tránh giờ bận tốt hơn nhiều (`TEACHER_BUSY` giảm từ 91 xuống 25
+  lượt), nhưng vẫn gần như luôn vi phạm sức chứa ở mức vua và kho. Ở mức vua và kho, 7b chỉ nhỉnh hơn
+  3b một chút (15 so với 12 lượt PASS). Model lớn hơn chưa giải được lỗi `CAPACITY`.
+
+### Dataset gộp
+
+`data/kept.jsonl` gộp mẫu của cả hai model: **74 mẫu** (40 từ 3b, 34 từ 7b), phủ 17/30 đề. Bỏ trùng
+được làm riêng trong từng model, nên có 1 lịch xuất hiện ở cả hai (cùng đề, cùng lịch). Nếu bỏ trùng
+trên toàn bộ dataset thì còn 73 mẫu.
+
 ## Quá trình: pilot trước khi chạy thật
 
 Số liệu pilot nằm ở `data/pilot_stats.md`, chạy lại bằng
@@ -152,16 +180,15 @@ verifier. Đã sửa: đòn bỏ qua những đề không áp dụng được (b
 - **Đề tổng hợp, nhỏ:** 2 thứ, 4 ca, 2 phòng, mỗi lớp 1 buổi. Thời khoá biểu thật lớn hơn nhiều và có
   ràng buộc mềm (giáo viên thích ca sáng, không học hai môn nặng liền nhau). Ở đây không có.
 - **Dataset lệch:** 29/40 mẫu ở mức de, chỉ 2 mẫu ở mức kho, đến từ 15/30 đề. 15 đề không có mẫu nào.
-  Model 3b gần như không giải được khi có phòng nhỏ. Cần model lớn hơn (xem `HANDOFF_TAN.md`, chưa chạy)
-  hoặc thêm một mức giữa de và vua.
-- **Một model, một prompt, một nhiệt độ.** Chưa đo độ dao động giữa các lần chạy lại.
+  Cả 3b lẫn 7b đều gần như không giải được khi có phòng nhỏ. Hai model gộp lại cũng chỉ phủ 17/30 đề.
+  Cần thêm một mức giữa de và vua, hoặc prompt nhắc model kiểm sức chứa.
+- **Hai model cùng họ qwen2.5, một prompt, một nhiệt độ.** Chưa đo độ dao động giữa các lần chạy lại.
 - **Mỗi đề chỉ có 30 × 6 lượt.** Pass rate từng mức dựa trên 60 lượt, sai số còn lớn.
 - **Chưa kiểm độ đa dạng** của các lịch giữ lại ngoài việc bỏ trùng tuyệt đối.
-- **qwen2.5:7b chưa chạy.** `HANDOFF_TAN.md` có lệnh để chạy trên máy khác. Khi có file
-  `data/runs_qwen2.5-7b.jsonl`, chạy lại `python stats.py` để có thêm bảng cho model đó.
+- **Bỏ trùng chỉ trong từng model:** có 1 lịch lặp lại giữa 3b và 7b (xem mục Dataset gộp).
 
 ## Công cụ
 
-Ollama + qwen2.5:1.5b và qwen2.5:3b (chạy local, miễn phí), Python 3.14, chỉ dùng thư viện `requests`.
+Ollama + qwen2.5:1.5b, qwen2.5:3b và qwen2.5:7b (chạy local, miễn phí), Python 3.14, chỉ dùng thư viện `requests`.
 Code, prompt và README được viết với sự hỗ trợ của AI coding assistant (Claude Code). Mọi số liệu được
 sinh bằng `stats.py` và `attacks.py` từ log trong `data/`.

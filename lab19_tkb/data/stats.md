@@ -1,6 +1,6 @@
 # Số liệu (verifier v2)
 
-File log: data\runs_qwen2.5-3b.jsonl
+File log: data\runs_qwen2.5-3b.jsonl, data\runs_qwen2.5-7b.jsonl
 
 ## qwen2.5:3b  (prompt v2, chế độ JSON: tắt, nhiệt độ 0.7, bộ sinh đề v2)
 
@@ -24,4 +24,25 @@ File log: data\runs_qwen2.5-3b.jsonl
 
 FAIL: 119 lượt. Một lượt FAIL có thể có nhiều mã, nên cột giữa cộng lại lớn hơn.
 
-**Tổng dataset giữ lại: 40 mẫu.**
+## qwen2.5:7b  (prompt v2, chế độ JSON: tắt, nhiệt độ 0.7, bộ sinh đề v2)
+
+- Số đề: 30, số lượt: 180, trung bình 19.3 giây/lượt
+- PASS: 75/180 = 0.417
+- Giữ lại sau khi bỏ trùng (cùng đề + cùng lịch): 34
+
+| Mức | PASS / lượt | Pass rate | Đề có cả PASS lẫn FAIL | Kỳ vọng 1 − pᵏ − (1 − p)ᵏ | Đề luôn PASS | Đề luôn FAIL |
+|---|---|---|---|---|---|---|
+| de | 60/60 | 1.000 | 0/10 | 0.000 (k=6) | 10 | 0 |
+| vua | 12/60 | 0.200 | 2/10 | 0.738 (k=6) | 1 | 7 |
+| kho | 3/60 | 0.050 | 2/10 | 0.265 (k=6) | 0 | 8 |
+
+| Mã lỗi | Số lượt có mã này | Số lượt có mã này là mã đầu tiên |
+|---|---|---|
+| ROOM_CLASH | 15 | 15 |
+| TEACHER_CLASH | 11 | 5 |
+| CAPACITY | 93 | 79 |
+| TEACHER_BUSY | 25 | 6 |
+
+FAIL: 105 lượt. Một lượt FAIL có thể có nhiều mã, nên cột giữa cộng lại lớn hơn.
+
+**Tổng dataset giữ lại: 74 mẫu.**
