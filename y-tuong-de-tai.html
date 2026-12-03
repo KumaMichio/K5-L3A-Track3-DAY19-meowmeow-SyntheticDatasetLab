@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chốt đề tài LAB 19</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bàn làm việc của nhóm — gọn, thẳng, như bảng so sánh của một tờ báo tốt.
+   IDEA: một bảng đo — kéo trọng số, kim xếp hạng chạy theo.
+   PICTURE: bảng xếp hạng sống ở màn đầu: thanh điểm từng đề tài, đổi theo thanh trượt.
+   COLOUR and TYPE: nhôm #e9eaec, đen, kim cam #ff4f00; đêm #141517. Geist 500 + Geist.
+   LAYOUT: tiêu đề, rồi bảng đo (trượt trái, xếp hạng phải), ma trận, thẻ chi tiết, câu hỏi chốt. */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111,#eceff1);--ink2:light-dark(#4b4f55,#a3a8ae);--line:light-dark(#c9ccd0,#33363b);--acc:#ff4f00;--accs:light-dark(#ffe1d3,#3a2217)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:500;font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin:0 0 14px;text-wrap:balance;max-width:22ch}
+h2{font-weight:500;font-size:28px;line-height:1.15;margin:0 0 6px;text-wrap:balance}
+h3{font-weight:700;font-size:19px;margin:0}
+p{max-width:70ch;margin:0 0 12px}
+.lede{font-size:17px;color:var(--ink2)}
+.note{font-size:13px;color:var(--ink2)}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid var(--line)}
+.scroll a:hover,.scroll a:focus-visible{border-color:var(--acc);outline:none}
+@media(min-width:900px){.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+.meter{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:28px;background:var(--card);border-radius:14px;padding:clamp(18px,2.5vw,30px)}
+.sl label{display:block;font-size:14px;font-weight:500;margin:0 0 2px}
+.sl .row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sl input{flex:1;accent-color:var(--acc);height:44px}
+.sl output{width:2.2em;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.sl small{display:block;font-size:13px;color:var(--ink2);margin-top:-4px}
+.btn{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:1.6em minmax(0,11em) minmax(0,1fr) 3.2em;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.rank .n{color:var(--ink2);font-variant-numeric:tabular-nums}
+.rank a{color:var(--ink);text-decoration:none;font-weight:500}
+.rank a:hover{text-decoration:underline}
+.bar{height:14px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);transition:width .35s ease}
+.rank li.top .bar i{background:var(--acc)}
+.rank .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:500;font-size:14px;color:var(--ink2)}
+td.c{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dots{letter-spacing:2px;color:var(--acc);white-space:nowrap}
+.dots b{color:var(--line);font-weight:400}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px;margin-top:20px}
+.card{background:var(--card);border-radius:14px;padding:22px;scroll-margin-top:80px}
+.card .tag{font-size:13px;color:var(--ink2);margin:4px 0 12px}
+.card dl{margin:0;display:grid;gap:10px}
+.card dt{font-size:13px;font-weight:700}
+.card dd{margin:0;font-size:15px;color:var(--ink2)}
+.card ul{margin:0;padding-left:1.1em}
+.pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:6px 0 4px}
+.pc div{font-size:15px}
+.pc b{display:block;font-size:13px;margin-bottom:2px}
+.pc .pro b{color:light-dark(#1d7a3a,#6fd08c)}
+.pc .con b{color:var(--acc)}
+.pick{border:2px solid var(--acc)}
+.q{counter-reset:q;list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px;max-width:820px}
+.q li{background:var(--card);border-radius:10px;padding:14px 16px 14px 52px;position:relative}
+.q li::before{counter-increment:q;content:counter(q);position:absolute;left:16px;top:13px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;display:grid;place-items:center;font-weight:700}
+.dark{background:light-dark(#111,#0c0d0f);color:#eceff1}
+.dark p{color:#c3c7cc}
+@media(max-width:760px){.meter{grid-template-columns:minmax(0,1fr)}.pc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink2)}.stack td:empty{display:none}.rank li{grid-template-columns:1.4em minmax(0,1fr) 3em}.rank .bar{grid-column:2/4}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>10 đề tài cho LAB 19, và cái giá của từng cái</h1>
+  <p class="lede">Mỗi đề tài đều có verifier viết bằng code. Khác nhau ở chỗ: dựng kịp trong 105 phút không, model nhỏ có lúc đúng lúc sai không, và có đủ chỗ để tự thử lừa verifier không. Kéo trọng số theo điều nhóm coi trọng, bảng xếp hạng chạy theo.</p>
+  <div class="meter" aria-label="Bảng đo xếp hạng đề tài">
+    <div class="sl" id="sliders"></div>
+    <div>
+      <ol class="rank" id="rank"></ol>
+      <p class="note" style="margin-top:12px">Điểm 1–5 là ước lượng của người soạn trang này, chưa đo trên model thật. Chạy thử 20–30 lượt trước khi chốt.</p>
+    </div>
+  </div>
+</div></header>
+
+<nav class="scroll" aria-label="Mục lục">
+  <a href="#matran">Ma trận</a><a href="#chitiet">Chi tiết từng đề tài</a><a href="#goiy">Gợi ý</a><a href="#chot">Câu hỏi để chốt</a>
+</nav>
+
+<section class="band" id="matran"><div class="wrap">
+  <h2>Ma trận so sánh</h2>
+  <p class="lede">Cột "Thời gian dựng" là ước lượng cho verifier cộng bộ sinh đề, chưa tính thời gian chạy model.</p>
+  <div style="overflow-x:auto"><table class="stack" id="mtx"></table></div>
+</div></section>
+
+<section class="band" id="chitiet" style="padding-top:0"><div class="wrap">
+  <h2>Chi tiết từng đề tài</h2>
+  <p class="lede">Mỗi thẻ ghi verifier kiểm gì, cách tăng giảm độ khó, những cách nên thử để lừa verifier (đưa vào README), và ưu, nhược điểm.</p>
+  <div class="cards" id="cards"></div>
+</div></section>
+
+<section class="band dark" id="goiy"><div class="wrap">
+  <h2>Gợi ý</h2>
+  <p><b style="color:#fff">Muốn chắc ăn trong 105 phút: Hoá đơn điện bậc thang.</b> Verifier khoảng 20 dòng, đáp án chính xác tuyệt đối. Model nhỏ hay sai ở ranh giới giữa các bậc nên pass rate tự nhiên nằm ở giữa. Điểm yếu: ý tưởng đơn giản, nên phần thử lừa verifier và phần giới hạn trong README phải làm kỹ.</p>
+  <p><b style="color:#fff">Nhóm 3 người, muốn đề tài hay: Thời khoá biểu.</b> Một người làm bộ sinh đề có lời giải cài sẵn, một người làm verifier kiểm ràng buộc, một người chạy model và đếm số. Đề tài này có nhiều chỗ để thử lừa verifier nhất. Rủi ro: model 0.5B–1.5B hay hỏng JSON, nên phải thử sớm.</p>
+  <p><b style="color:#fff">Phương án dự phòng: Kho hàng.</b> Đáp án tính bằng mô phỏng, núm độ khó chỉ là số giao dịch, và dữ liệu là tiếng Việt thật.</p>
+</div></section>
+
+<section class="band" id="chot"><div class="wrap">
+  <h2>Câu hỏi để chốt trong 10 phút</h2>
+  <ol class="q">
+    <li><b>Model nào, chạy ở đâu?</b> Local (Ollama), Colab/Kaggle hay free tier API. Chuyện này quyết định một lượt chạy tốn bao lâu, và từ đó chạy được bao nhiêu lượt.</li>
+    <li><b>Verifier kiểm đúng một điều gì?</b> Viết thành một câu. Nếu không viết được, đề tài đó chưa sẵn sàng.</li>
+    <li><b>Chạy thử 20 lượt: pass rate bao nhiêu?</b> Nếu dưới 0.15 hoặc trên 0.85, chỉnh núm độ khó trước khi sinh dataset.</li>
+    <li><b>Ai thử lừa verifier?</b> Nên để người không viết verifier làm. Ghi lại cả những lần lừa được.</li>
+    <li><b>Ai giữ log và đếm số?</b> Mỗi lượt lưu seed, đề, output thô, verdict và lý do loại. Số trong README phải tính lại được từ log này.</li>
+    <li><b>12:30 dừng code.</b> 15 phút cuối dành cho README: làm gì, verifier kiểm gì, số liệu, đã thử lừa ra sao, còn thiếu gì.</li>
+  </ol>
+</div></section>
+
+<script>
+{
+const C=[
+ {k:"verif",t:"Verifier chắc chắn",h:"Code nói đúng sai, không mơ hồ"},
+ {k:"speed",t:"Dựng nhanh",h:"Kịp trong 105 phút"},
+ {k:"mid",t:"Pass rate ở giữa",h:"Model nhỏ lúc đúng lúc sai"},
+ {k:"hack",t:"Chất liệu thử lừa",h:"Nhiều cách lừa đáng thử"},
+ {k:"idea",t:"Ý tưởng đáng làm",h:"Dữ liệu có ích, có chất riêng"}];
+const I=[
+ {id:"tkb",n:"Thời khoá biểu",s:[5,3,4,5,4],tm:"50–70 phút",
+  task:"Cho N lớp, phòng, giáo viên và ràng buộc (GV A không dạy thứ Hai, phòng tối đa 30 chỗ…). Model trả về lịch dạng JSON.",
+  ver:"Parse JSON, kiểm từng ràng buộc, không trùng phòng hay giáo viên, lớp nào cũng được xếp.",
+  knob:"Số lớp, số ràng buộc, số khung giờ còn trống.",
+  hk:["Lịch rỗng hoặc thiếu lớp","Thêm lớp hay phòng không có trong đề","Giờ sai định dạng, ví dụ 25:00","Một lớp bị xếp hai lần"],
+  pro:["Verifier rõ ràng, nhiều ràng buộc độc lập","Núm độ khó mượt","Nhiều chất liệu cho phần thử lừa"],
+  con:["Phải sinh đề có lời giải (cài lời giải trước rồi mới sinh ràng buộc)","Model nhỏ hay hỏng JSON, pass rate có thể quá thấp"]},
+ {id:"dien",n:"Hoá đơn điện bậc thang",s:[5,5,4,3,3],tm:"20–30 phút",
+  task:"Cho số kWh tiêu thụ (có thể kèm VAT, nhiều tháng), hỏi tiền điện phải trả.",
+  ver:"Tính bằng công thức bậc thang, so khớp chính xác đến đồng sau khi parse đúng một con số.",
+  knob:"Số kWh rơi gần ranh giới bậc, thêm VAT, gộp nhiều hộ hoặc nhiều tháng.",
+  hk:["Trả về nhiều con số, verifier lấy nhầm số","Viết \"khoảng 1,2 triệu\"","Dấu phân cách 1.234.567 hay 1,234,567","Trả lời đúng số nhưng sai đơn vị"],
+  pro:["Nhanh nhất, verifier khoảng 20 dòng","Đáp án tuyệt đối, không tranh cãi","Model nhỏ hay sai ở ranh giới bậc"],
+  con:["Ý tưởng đơn giản, khó ghi điểm ở mục ý tưởng","Biểu giá EVN thay đổi theo thời gian: phải chốt một phiên bản và ghi nguồn"]},
+ {id:"bus",n:"Tuyến xe buýt",s:[5,3,3,4,4],tm:"45–60 phút",
+  task:"Cho mạng tuyến nhỏ (điểm dừng, tuyến, thời gian). Hỏi đường từ A đến B trong tối đa T phút và tối đa K lần chuyển tuyến.",
+  ver:"Mỗi chặng có thật trong đồ thị, cộng lại thời gian, kiểm giới hạn. Dijkstra cho biết lời giải tối ưu.",
+  knob:"Kích thước đồ thị, độ chặt của T và K.",
+  hk:["Bịa chặng không có","Tổng thời gian ghi sai nhưng nhỏ hơn T","Bắt đầu sai điểm","Chuyển tuyến không đếm"],
+  pro:["Verifier chắc, có cả đáp án tối ưu để so","Bối cảnh Việt Nam rõ ràng"],
+  con:["Mô tả đồ thị bằng chữ dài, model nhỏ dễ sai hết","Phải viết bộ sinh đồ thị có đường đi"]},
+ {id:"menu",n:"Thực đơn theo ngân sách",s:[5,4,3,4,3],tm:"30–40 phút",
+  task:"Cho danh sách món (giá, calo, nhãn chay hay mặn). Yêu cầu thực đơn tối đa X đồng, ít nhất Y calo, chay, không trùng món.",
+  ver:"Tra từng món trong danh sách, tự tính lại tổng, không tin tổng model ghi.",
+  knob:"Độ chặt của ngân sách và calo, số món.",
+  hk:["Bịa món không có trong danh sách","Gõ sai tên món một chút","Ghi tổng sai cho vừa ngân sách","Lặp một món"],
+  pro:["Verifier đơn giản","Nhiều lời giải hợp lệ nên dataset đa dạng"],
+  con:["Ràng buộc lỏng thì model luôn đúng","Phải quyết định có chấp nhận tên món gần đúng hay không"]},
+ {id:"kho",n:"Kho hàng",s:[5,4,4,3,4],tm:"30–45 phút",
+  task:"Cho tồn kho đầu và chuỗi giao dịch bằng tiếng Việt (nhập 20 thùng táo, xuất 5…). Hỏi tồn cuối, hoặc lần đầu tiên kho bị âm.",
+  ver:"Một bộ mô phỏng tính đáp án chính xác. So khớp từng mặt hàng.",
+  knob:"Số giao dịch, số mặt hàng, đơn vị lẫn lộn (thùng, hộp).",
+  hk:["Liệt kê mọi mặt hàng với mọi con số","Thiếu một mặt hàng","Thêm mặt hàng không có"],
+  pro:["Đáp án tính bằng code, không mơ hồ","Núm độ khó một chiều, dễ chỉnh pass rate","Tiếng Việt tự nhiên"],
+  con:["Câu sinh từ template dễ lặp, phải đa dạng hoá","Ít chỗ thú vị để thử lừa hơn TKB"]},
+ {id:"chi",n:"Chi tiêu cá nhân",s:[3,4,4,3,5],tm:"35–50 phút",
+  task:"Ghi chú tự do (sáng cafe 25k, trưa cơm 40 nghìn, xăng 1tr2…) đổi thành JSON gồm khoản, số tiền và tổng.",
+  ver:"Sinh ghi chú từ dữ liệu có sẵn, so từng số tiền và tổng. Không chấm phần phân loại vì đó là chấm theo cảm giác.",
+  knob:"Số khoản, cách viết tiền (k, nghìn, tr, củ), lỗi chính tả.",
+  hk:["Ghi tổng đúng nhưng các khoản sai","Gộp hai khoản thành một","Phân loại tuỳ ý"],
+  pro:["Ý tưởng hay, cách viết tiền đậm chất Việt","Dữ liệu có ích thật"],
+  con:["Khớp khoản với khoản khá rắc rối","Nếu chấm cả phân loại thì verifier không còn chắc"]},
+ {id:"ngay",n:"Ngày giờ tiếng Việt",s:[4,4,4,2,4],tm:"30–45 phút",
+  task:"Cho ngày tham chiếu, đổi \"3 giờ chiều thứ Sáu tuần sau\" ra ISO datetime.",
+  ver:"So khớp với datetime đúng do code tính.",
+  knob:"Độ phức tạp của biểu thức (tuần sau, cuối tháng, âm lịch).",
+  hk:["Trả nhiều đáp án","Sai múi giờ","Định dạng gần đúng"],
+  pro:["Verifier chính xác","Hữu ích cho NLP tiếng Việt"],
+  con:["\"Tuần sau\" có nhiều cách hiểu: phải viết spec và ghi vào README","Ít chất liệu để thử lừa"]},
+ {id:"co",n:"Nước đi bàn cờ",s:[5,2,2,3,3],tm:"60+ phút",
+  task:"Cho thế cờ Connect-4 hoặc cờ caro nhỏ, hỏi nước thắng ngay hoặc nước chặn đối thủ.",
+  ver:"Engine kiểm nước đi hợp lệ và có đúng kết quả đã nói.",
+  knob:"Kích thước bàn, số nước nhìn trước.",
+  hk:["Nước đi ra ngoài bàn","Đi vào ô đã có quân","Nhiều nước đáp án"],
+  pro:["Verifier rất chắc"],
+  con:["Model nhỏ đọc bàn cờ bằng chữ rất kém, pass rate gần 0","Viết engine và bộ sinh thế cờ tốn thời gian"]},
+ {id:"sdk",n:"Sudoku 4×4 / 6×6",s:[5,3,2,3,2],tm:"40–60 phút",
+  task:"Cho đề Sudoku nhỏ, model điền lời giải.",
+  ver:"Kiểm luật hàng, cột, khối và các ô đề đã cho. Không cần đáp án.",
+  knob:"Kích thước, số ô trống.",
+  hk:["Đổi ô đề đã cho","Lưới sai kích thước","Ký tự lạ"],
+  pro:["Verifier kiểm luật, gọn"],
+  con:["Đề quá quen, ý tưởng yếu","6×6 có thể quá khó cho model nhỏ"]},
+ {id:"sql",n:"Text-to-SQL trên SQLite",s:[4,2,3,5,5],tm:"60+ phút",
+  task:"Cho DB SQLite nhỏ và câu hỏi tiếng Việt, model viết câu SQL.",
+  ver:"Chạy SQL, so tập kết quả với kết quả của câu SQL mẫu.",
+  knob:"Số bảng, cần JOIN hay GROUP BY.",
+  hk:["SELECT hằng số trả đúng kết quả (hardcode)","Câu lệnh ghi hoặc xoá dữ liệu","Đúng dữ liệu nhưng sai thứ tự hoặc tên cột"],
+  pro:["Ý tưởng mạnh, dữ liệu có giá trị","Chất liệu thử lừa phong phú nhất"],
+  con:["Tốn thời gian nhất: DB, câu hỏi và SQL mẫu","Hai truy vấn cho cùng kết quả trên DB nhỏ chưa chắc tương đương"]}];
+const W={verif:1,speed:1,mid:1,hack:1,idea:1};
+const sl=document.getElementById("sliders");
+sl.innerHTML=C.map(c=>`<label for="w-${c.k}">${c.t}</label><div class="row"><input type="range" id="w-${c.k}" min="0" max="3" step="1" value="1"><output id="o-${c.k}">×1</output></div><small>${c.h}</small>`).join("")+`<button class="btn" id="reset" type="button" style="margin-top:14px">Đặt lại trọng số</button>`;
+const rk=document.getElementById("rank");
+function score(it){return C.reduce((a,c,i)=>a+it.s[i]*W[c.k],0)}
+function draw(){
+  const tot=C.reduce((a,c)=>a+W[c.k],0)||1;
+  const r=I.map(it=>({it,v:score(it)/tot})).sort((a,b)=>b.v-a.v);
+  rk.innerHTML=r.map((x,i)=>`<li class="${i===0?"top":""}"><span class="n">${i+1}</span><a href="#${x.it.id}">${x.it.n}</a><div class="bar"><i style="width:${(x.v/5*100).toFixed(1)}%"></i></div><span class="v">${x.v.toFixed(1)}</span></li>`).join("");
+}
+for(const c of C){const el=document.getElementById("w-"+c.k);el.addEventListener("input",()=>{W[c.k]=+el.value;document.getElementById("o-"+c.k).textContent="×"+el.value;draw()})}
+document.getElementById("reset").addEventListener("click",()=>{for(const c of C){W[c.k]=1;document.getElementById("w-"+c.k).value=1;document.getElementById("o-"+c.k).textContent="×1"}draw()});
+draw();
+const dots=n=>"●".repeat(n)+"<b>"+"●".repeat(5-n)+"</b>";
+document.getElementById("mtx").innerHTML=`<thead><tr><th>Đề tài</th>${C.map(c=>`<th>${c.t}</th>`).join("")}<th>Thời gian dựng</th></tr></thead><tbody>`+
+  I.map(it=>`<tr><td><a href="#${it.id}" style="color:inherit">${it.n}</a></td>${it.s.map((v,i)=>`<td><span class="dots" aria-label="${v} trên 5">${dots(v)}</span></td>`).join("")}<td class="c">${it.tm}</td></tr>`).join("")+`</tbody>`;
+const pick=new Set(["dien","tkb"]);
+document.getElementById("cards").innerHTML=I.map(it=>`<article class="card${pick.has(it.id)?" pick":""}" id="${it.id}">
+  <h3>${it.n}</h3><div class="tag">Dựng khoảng ${it.tm}${pick.has(it.id)?" · được gợi ý":""}</div>
+  <dl><div><dt>Task</dt><dd>${it.task}</dd></div>
+  <div><dt>Verifier kiểm</dt><dd>${it.ver}</dd></div>
+  <div><dt>Núm độ khó</dt><dd>${it.knob}</dd></div>
+  <div><dt>Nên thử lừa bằng</dt><dd><ul>${it.hk.map(h=>`<li>${h}</li>`).join("")}</ul></dd></div></dl>
+  <div class="pc"><div class="pro"><b>Được</b><ul>${it.pro.map(h=>`<li>${h}</li>`).join("")}</ul></div><div class="con"><b>Mất</b><ul>${it.con.map(h=>`<li>${h}</li>`).join("")}</ul></div></div>
+</article>`).join("");
+}
+</script>
+</body>
+</html>

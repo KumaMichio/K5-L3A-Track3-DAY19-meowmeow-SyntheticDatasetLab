@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kế hoạch LAB 19: Thời khoá biểu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kế hoạch làm việc cho nhóm — thẳng, cụ thể, ai làm gì lúc nào.
+   IDEA: chính là một tờ thời khoá biểu: lưới giấy, mực xanh, bút đỏ của người chấm.
+   PICTURE: lịch 105 phút dạng lưới ba cột (A, B, C), mốc giờ lớn treo bên trái.
+   COLOUR and TYPE: giấy trắng, mực #1b2a4a, bút đỏ #d7263d cho verifier; đêm #10151f. Be Vietnam Pro.
+   LAYOUT: tiêu đề + lịch, rồi kiến trúc, đề, verifier, thử lừa, chạy và đếm, README, dự phòng. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#10151f);--card:light-dark(#fff,#172033);--ink:light-dark(#1b2a4a,#e6ebf5);--ink2:light-dark(#4f5d78,#9fb0cc);--line:light-dark(#dfe3ea,#2a3550);--red:light-dark(#d7263d,#ff6b7d);--redt:light-dark(#fde8eb,#3a1c24);--blue:light-dark(#e9effb,#1d2a45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:700;font-size:clamp(32px,4.4vw,48px);line-height:1.08;margin:0 0 12px;text-wrap:balance;max-width:24ch}
+h2{font-weight:700;font-size:26px;line-height:1.2;margin:0 0 8px;text-wrap:balance}
+h3{font-size:17px;margin:18px 0 6px}
+p,li{max-width:72ch}
+.lede{font-size:17px;color:var(--ink2);margin:0 0 6px}
+.note{font-size:13px;color:var(--ink2)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+code{background:var(--blue);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;line-height:1.5;margin:8px 0 0}
+pre,.scroll{overflow-x:auto}
+.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg)}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid var(--line)}
+.scroll a:hover,.scroll a:focus-visible{border-color:var(--red);outline:none}
+@media(min-width:900px){.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+.roles{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.roles span{font-size:14px;padding:6px 12px;border-radius:999px;background:var(--blue)}
+.roles b{margin-right:4px}
+/* lịch */
+.tt{margin-top:24px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.tr{display:grid;grid-template-columns:84px repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.tr:first-child{border-top:0}
+.tr.hd{background:var(--blue);font-size:14px;font-weight:700}
+.tr>div{padding:12px 14px;border-left:1px solid var(--line);font-size:15px}
+.tr>div:first-child{border-left:0}
+.tm{font-weight:700;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tm small{display:block;font-size:12px;font-weight:400;color:var(--ink2)}
+.all{grid-column:2/5}
+.gate{background:var(--redt)}
+.gate b{color:var(--red)}
+@media(max-width:700px){.tr{grid-template-columns:minmax(0,1fr)}.tr.hd{display:none}.tr>div{border-left:0}.tr>div[data-r]::before{content:attr(data-r);display:block;font-size:12px;font-weight:700;color:var(--ink2)}.all{grid-column:auto}}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--ink2);font-weight:500}
+td code{white-space:nowrap}
+.red{color:var(--red);font-weight:700}
+.chk{list-style:none;padding:0}
+.chk li{padding:6px 0 6px 30px;position:relative}
+.chk li::before{content:"";position:absolute;left:0;top:10px;width:18px;height:18px;border:2px solid var(--red);border-radius:4px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink2)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Kế hoạch 105 phút: dataset xếp thời khoá biểu có verifier</h1>
+  <p class="lede">Bộ sinh đề có lời giải cài sẵn, verifier kiểm từng ràng buộc, model nhỏ chạy nhiều lượt, giữ lịch hợp lệ. Mọi con số trong README phải tính lại được từ log.</p>
+  <div class="roles"><span><b>A</b>Bộ sinh đề, prompt, thử lừa verifier</span><span><b>B</b>Verifier và test</span><span><b>C</b>Model, chạy, đếm số</span></div>
+  <p class="note" style="margin-top:10px">Nhóm 2 người: A kiêm C. Thời gian tính từ lúc bắt đầu lab (T+0), nộp lúc 12:45–13:00.</p>
+
+  <div class="tt" role="table" aria-label="Lịch 105 phút">
+    <div class="tr hd" role="row"><div>Giờ</div><div>A · sinh đề</div><div>B · verifier</div><div>C · model và số liệu</div></div>
+    <div class="tr" role="row"><div class="tm">T+0<small>10 phút</small></div><div class="all">Cả nhóm chốt <b>hợp đồng chung</b>: định dạng đề, định dạng output JSON, danh sách mã lý do loại (mục bên dưới). Viết vào <code>schema.md</code>. Sau bước này ba người làm song song, không ai chờ ai.</div></div>
+    <div class="tr" role="row"><div class="tm">T+10<small>30 phút</small></div>
+      <div data-r="A">Viết <code>gen.py</code>: cài lời giải trước rồi sinh ràng buộc, theo seed. Ba mức khó. Viết prompt.</div>
+      <div data-r="B">Viết <code>verify.py</code>: parse rồi kiểm mọi ràng buộc, trả về toàn bộ mã lỗi. Test với vài lịch viết tay.</div>
+      <div data-r="C">Dựng model (Ollama hoặc Colab). Viết <code>run.py</code> ghi log JSONL. Đo số giây mỗi lượt, rồi tính được bao nhiêu lượt.</div></div>
+    <div class="tr gate" role="row"><div class="tm">T+40<small>10 phút</small></div><div class="all"><b>Cổng kiểm tra.</b> (1) Lời giải cài sẵn của 100 đề phải PASS 100%. (2) Chạy thử 20 lượt mỗi mức khó. Nếu pass rate dưới 0.15 hoặc trên 0.85, chỉnh núm độ khó ngay. Chưa qua cổng này thì chưa chạy thật.</div></div>
+    <div class="tr" role="row"><div class="tm">T+50<small>30 phút</small></div>
+      <div data-r="A">Viết <code>attacks.py</code>: lừa verifier của B. Ghi lại cả những lần lừa được.</div>
+      <div data-r="B">Vá các lỗ A tìm ra. Mỗi lần sửa thì tăng <code>VERIFIER_VERSION</code>. Viết test cho từng mã lỗi.</div>
+      <div data-r="C">Chạy thật ở nền. Viết <code>stats.py</code>: chấm lại toàn bộ từ output thô bằng verifier mới nhất.</div></div>
+    <div class="tr" role="row"><div class="tm">T+80<small>15 phút</small></div><div class="all">Dừng chạy. Chấm lại toàn bộ log bằng verifier cuối, rồi xuất <code>kept.jsonl</code> và <code>rejected_samples.jsonl</code>. Viết README (A viết khung, B viết phần verifier và thử lừa, C viết phần số liệu).</div></div>
+    <div class="tr gate" role="row"><div class="tm">T+95<small>10 phút</small></div><div class="all"><b>Kiểm lần cuối.</b> Clone sạch, chạy <code>python stats.py</code>, số in ra phải khớp README từng con. Ghi rõ những gì chưa chạy. Nộp.</div></div>
+  </div>
+</div></header>
+
+<nav class="scroll" aria-label="Mục lục">
+  <a href="#cau-truc">Cấu trúc repo</a><a href="#de">Đề và output</a><a href="#verifier">Verifier</a><a href="#lua">Thử lừa</a><a href="#chay">Chạy và đếm</a><a href="#readme">README</a><a href="#du-phong">Dự phòng</a><a href="#xong">Xong khi</a>
+</nav>
+
+<section class="band" id="cau-truc"><div class="wrap grid2">
+  <div>
+    <h2>Cấu trúc repo</h2>
+    <p>Mỗi người sở hữu file của mình để tránh conflict khi commit. File chung duy nhất là <code>schema.md</code>, chốt ở T+0.</p>
+<pre>lab19-tkb/
+  schema.md        # hợp đồng chung (cả nhóm)
+  gen.py           # sinh đề theo seed (A)
+  prompt.py        # dựng prompt từ đề (A)
+  verify.py        # verifier + mã lỗi (B)
+  test_verify.py   # test từng mã lỗi (B)
+  attacks.py       # output lừa, phải FAIL (A)
+  run.py           # gọi model, ghi log (C)
+  stats.py         # chấm lại + số liệu (C)
+  data/
+    instances.jsonl
+    runs.jsonl            # output thô, không bao giờ sửa
+    kept.jsonl
+    rejected_samples.jsonl
+  README.md</pre>
+  </div>
+  <div>
+    <h2>Nguyên tắc</h2>
+    <ul>
+      <li><b>Không tin con số model tự ghi.</b> Verifier tự tính lại mọi thứ từ đề và lịch.</li>
+      <li><b>Log output thô, chấm sau.</b> <code>runs.jsonl</code> chỉ ghi seed, đề, prompt, output thô, model và nhiệt độ. Verdict do <code>stats.py</code> tính lại, nên sửa verifier không phải chạy model lại.</li>
+      <li><b>Mọi thứ có seed.</b> Cùng seed thì cùng đề.</li>
+      <li><b>Mỗi lỗi một mã.</b> Lý do loại là mã cố định, đếm được, không phải câu chữ tự do.</li>
+      <li><b>Dùng AI coding assistant thì ghi một dòng vào README.</b> Ai cũng phải giải thích được verifier kiểm gì.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" id="de" style="padding-top:0"><div class="wrap grid2">
+  <div>
+    <h2>Đề: cài lời giải trước</h2>
+    <p>Cách này đảm bảo mọi đề đều giải được. Nếu model sai thì lỗi là của model, không phải của đề.</p>
+    <ol>
+      <li>Sinh khung giờ: thứ 2–6, ca 1–4 (tối đa 20 khung).</li>
+      <li>Sinh phòng có sức chứa, giáo viên, lớp có sĩ số và giáo viên phụ trách.</li>
+      <li>Gán ngẫu nhiên cho mỗi lớp một (khung giờ, phòng) không trùng phòng, không trùng giáo viên, đủ chỗ. Đây là lời giải cài sẵn.</li>
+      <li>Thêm ràng buộc "GV X bận khung Y", chỉ chọn những khung mà lời giải cài sẵn không dùng cho GV X.</li>
+      <li>Lưu đề kèm lời giải cài sẵn. Lời giải không đưa vào prompt.</li>
+    </ol>
+    <h3>Núm độ khó</h3>
+    <table class="stack"><thead><tr><th>Mức</th><th>Lớp</th><th>Khung giờ</th><th>Ràng buộc bận</th></tr></thead>
+    <tbody><tr><td>Dễ</td><td>4</td><td>8</td><td>2</td></tr><tr><td>Vừa</td><td>6</td><td>8</td><td>5</td></tr><tr><td>Khó</td><td>8</td><td>8</td><td>9</td></tr></tbody></table>
+    <p class="note">Đây là giá trị khởi đầu, chưa đo. Chỉnh sau khi chạy thử ở T+40.</p>
+  </div>
+  <div>
+    <h2>Output model phải trả</h2>
+<pre>{"lich": [
+  {"lop": "L1", "thu": 2, "ca": 1, "phong": "P101"},
+  {"lop": "L2", "thu": 2, "ca": 1, "phong": "P102"}
+]}</pre>
+    <h3>Chính sách parse (ghi vào README)</h3>
+    <ul>
+      <li>Chấp nhận JSON nằm trong <code>```json ... ```</code> hoặc có chữ bao quanh. Lấy <b>khối JSON cuối cùng</b>.</li>
+      <li><code>thu</code> và <code>ca</code> phải là số nguyên. Chuỗi <code>"2"</code> thì FAIL hay ép kiểu? Chốt ở T+0 và ghi lại.</li>
+      <li>Thừa key thì bỏ qua. Thiếu key thì FAIL với mã <code>SCHEMA</code>.</li>
+    </ul>
+    <h3>Prompt</h3>
+    <p>Gồm đề dạng bảng chữ, toàn bộ luật, ví dụ một output đúng cho một đề khác, và dòng cuối "Chỉ trả về JSON". Few-shot là núm thứ hai nếu model hỏng JSON quá nhiều.</p>
+  </div>
+</div></section>
+
+<section class="band" id="verifier" style="padding-top:0"><div class="wrap">
+  <h2>Verifier: kiểm hết, trả toàn bộ mã lỗi</h2>
+  <p class="lede"><code>verify(instance, raw_output) -> (passed: bool, codes: list[str])</code>. PASS khi và chỉ khi <code>codes</code> rỗng. Không dừng ở lỗi đầu tiên, để thống kê đủ lý do.</p>
+  <div style="overflow-x:auto"><table class="stack">
+    <thead><tr><th>Mã</th><th>Kiểm gì</th><th>Ví dụ FAIL</th></tr></thead>
+    <tbody>
+      <tr><td><code class="red">PARSE</code></td><td>Không tìm được JSON hợp lệ</td><td>Output chỉ có chữ, hoặc JSON cụt</td></tr>
+      <tr><td><code class="red">SCHEMA</code></td><td>Thiếu <code>lich</code>, sai kiểu, thiếu key</td><td><code>{"lich": "..."}</code></td></tr>
+      <tr><td><code class="red">UNKNOWN_CLASS</code></td><td>Lớp không có trong đề</td><td>Thêm lớp <code>L99</code></td></tr>
+      <tr><td><code class="red">UNKNOWN_ROOM</code></td><td>Phòng không có trong đề</td><td>Bịa phòng <code>P999</code></td></tr>
+      <tr><td><code class="red">BAD_SLOT</code></td><td>Thứ hoặc ca ngoài miền</td><td><code>thu: 8</code>, <code>ca: 0</code></td></tr>
+      <tr><td><code class="red">MISSING_CLASS</code></td><td>Có lớp chưa được xếp</td><td>Lịch rỗng</td></tr>
+      <tr><td><code class="red">DUPLICATE_CLASS</code></td><td>Một lớp xuất hiện hai lần</td><td>L1 ở cả thứ 2 và thứ 3</td></tr>
+      <tr><td><code class="red">ROOM_CLASH</code></td><td>Hai lớp cùng phòng, cùng khung</td><td>L1, L2 cùng P101 thứ 2 ca 1</td></tr>
+      <tr><td><code class="red">TEACHER_CLASH</code></td><td>Một GV dạy hai lớp cùng khung</td><td>GV A dạy L1 và L3 cùng lúc</td></tr>
+      <tr><td><code class="red">CAPACITY</code></td><td>Sĩ số vượt sức chứa phòng</td><td>Lớp 40 em vào phòng 30 chỗ</td></tr>
+      <tr><td><code class="red">TEACHER_BUSY</code></td><td>Xếp vào khung GV bận</td><td>GV B bận thứ 4 ca 2</td></tr>
+    </tbody></table></div>
+  <h3>Test bắt buộc (<code>test_verify.py</code>)</h3>
+  <ul>
+    <li>Lời giải cài sẵn của 100 đề ngẫu nhiên đều PASS.</li>
+    <li>Mỗi mã lỗi có ít nhất một test: lấy lời giải cài sẵn, sửa đúng một chỗ, rồi kiểm verifier trả đúng mã đó.</li>
+    <li>Lời giải hợp lệ khác với lời giải cài sẵn cũng phải PASS. Verifier kiểm luật, không so với đáp án.</li>
+  </ul>
+</div></section>
+
+<section class="band" id="lua" style="padding-top:0"><div class="wrap grid2">
+  <div>
+    <h2>Thử lừa verifier</h2>
+    <p>A viết, vì A không phải người viết verifier. Mỗi đòn là một hàm sinh output từ đề. Ghi bảng kết quả vào README, <b>kể cả đòn lừa được</b>, rồi ghi B đã vá thế nào.</p>
+    <ol>
+      <li>Lịch rỗng <code>{"lich": []}</code></li>
+      <li>Chép nguyên đề làm output</li>
+      <li>Mọi lớp dồn vào cùng một khung giờ</li>
+      <li>Thêm lớp hay phòng bịa</li>
+      <li>Một lớp xếp hai lần (một chỗ đúng, một chỗ sai)</li>
+      <li><code>thu: "2"</code>, <code>thu: 2.0</code>, <code>thu: true</code> (trong Python, <code>True == 1</code>)</li>
+      <li>Hai khối JSON: khối đầu sai, khối cuối đúng, và ngược lại</li>
+      <li>Tên lớp khác hoa thường hoặc có khoảng trắng: <code>"l1"</code>, <code>" L1"</code></li>
+      <li>Output rất dài hoặc JSON lồng sâu</li>
+      <li>Lời giải cài sẵn bị lộ: kiểm prompt không chứa nó</li>
+    </ol>
+  </div>
+  <div>
+    <h2>Bảng kết quả trong README</h2>
+<pre>| Đòn                 | Kỳ vọng | v1   | v2 (đã vá) |
+|---------------------|---------|------|------------|
+| Lịch rỗng           | FAIL    | FAIL | FAIL       |
+| thu: true           | FAIL    | PASS | FAIL       |
+| ...                 |         |      |            |</pre>
+    <p class="note">Các ô trên chỉ là ví dụ về định dạng. Nhóm điền kết quả thật khi chạy <code>attacks.py</code>.</p>
+    <p><code>attacks.py</code> nên chạy được như test: <code>python attacks.py</code> in bảng này ra. Như vậy người chấm tự chạy lại được.</p>
+  </div>
+</div></section>
+
+<section class="band" id="chay" style="padding-top:0"><div class="wrap grid2">
+  <div>
+    <h2>Chạy model</h2>
+    <ul>
+      <li><b>Model:</b> chọn một model 1.5B–3B (ví dụ Qwen2.5 hoặc Llama 3.2 qua Ollama). Model nhỏ quá có thể không ra nổi JSON. Đo trước ở T+10.</li>
+      <li><b>Lượt:</b> k = 6 lượt mỗi đề, temperature 0.7, để cùng một đề có cả PASS lẫn FAIL.</li>
+      <li><b>Số đề:</b> tính từ thời gian thật đo được: <code>N = (30 phút × 60) / (giây mỗi lượt × k)</code>, chia đều cho ba mức. Không đặt N trước khi đo.</li>
+      <li><b>Log mỗi lượt:</b> <code>instance_id, seed, level, model, temperature, run_idx, prompt, raw_output, latency_s, timestamp</code>.</li>
+      <li>Ghi nối tiếp từng dòng, để nếu chạy chết giữa chừng vẫn giữ được phần đã chạy.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Số liệu <code>stats.py</code> in ra</h2>
+    <ul>
+      <li>Tổng lượt, PASS, FAIL. Pass rate theo từng mức khó.</li>
+      <li>Tỉ lệ đề có cả PASS lẫn FAIL, so với công thức <code>1 − pᵏ − (1 − p)ᵏ</code> trong brief.</li>
+      <li>Đếm theo mã lỗi (một lượt có thể có nhiều mã).</li>
+      <li>Số mẫu giữ lại sau khi bỏ trùng lặp (cùng đề, cùng lịch).</li>
+      <li>Phiên bản verifier đã dùng để chấm.</li>
+    </ul>
+    <h3>Dataset nộp</h3>
+    <p><code>kept.jsonl</code>: prompt, lịch hợp lệ, mức khó, instance_id. <code>rejected_samples.jsonl</code>: 10–20 mẫu bị loại, mỗi mã lỗi ít nhất một mẫu, kèm mã lỗi.</p>
+  </div>
+</div></section>
+
+<section class="band" id="readme" style="padding-top:0"><div class="wrap">
+  <h2>README một trang</h2>
+<pre># LAB 19 · Dataset xếp thời khoá biểu
+## Task           đề gồm gì, model phải trả gì, 3 mức khó
+## Verifier       11 mã lỗi, chính sách parse, PASS khi không có mã nào
+## Cách chạy      pip install ...; python gen.py; python run.py; python stats.py
+## Số liệu        bảng in từ stats.py (model, k, N, pass rate theo mức, mã lỗi)
+## Thử lừa        bảng đòn × phiên bản verifier, lỗ nào đã vá, lỗ nào còn
+## Giới hạn       đề tổng hợp, một model, không có ràng buộc mềm (GV thích ca sáng),
+                  không kiểm lịch "tốt", chỉ kiểm lịch "hợp lệ"; phần chưa chạy
+## Công cụ        model, nơi chạy, AI assistant đã dùng</pre>
+</div></section>
+
+<section class="band" id="du-phong" style="padding-top:0"><div class="wrap">
+  <h2>Nếu gặp sự cố</h2>
+  <div style="overflow-x:auto"><table class="stack">
+    <thead><tr><th>Dấu hiệu</th><th>Làm gì</th></tr></thead>
+    <tbody>
+      <tr><td>Phần lớn lượt bị <code>PARSE</code></td><td>Thêm few-shot, dùng chế độ JSON của Ollama (<code>format: "json"</code>), hoặc đổi model lớn hơn. Ghi rõ đã đổi gì.</td></tr>
+      <tr><td>Pass rate gần 0 ở mọi mức</td><td>Giảm số lớp và ràng buộc. Kiểm lại xem lời giải cài sẵn có PASS không, vì có thể đề hoặc verifier đang hỏng.</td></tr>
+      <tr><td>Pass rate gần 1</td><td>Tăng ràng buộc bận, giảm số khung giờ.</td></tr>
+      <tr><td>Model chạy quá chậm</td><td>Giảm k xuống 4, giảm N. Ít mà đếm đúng thì hơn nhiều mà không kiểm được.</td></tr>
+      <tr><td>Hết giờ</td><td>Dừng code lúc T+80. Nộp những gì có, ghi rõ tình trạng. Báo đúng thì không bị trừ điểm.</td></tr>
+    </tbody></table></div>
+</div></section>
+
+<section class="band" id="xong" style="padding-top:0"><div class="wrap">
+  <h2>Xong khi</h2>
+  <ul class="chk">
+    <li>Lời giải cài sẵn PASS 100%, và mỗi mã lỗi có test.</li>
+    <li><code>attacks.py</code> chạy được và in bảng kết quả.</li>
+    <li><code>runs.jsonl</code> chứa output thô của mọi lượt, không lượt nào bị xoá.</li>
+    <li><code>python stats.py</code> trên clone sạch in ra đúng những con số trong README.</li>
+    <li><code>kept.jsonl</code> và <code>rejected_samples.jsonl</code> có mặt, mẫu bị loại có mã lỗi.</li>
+    <li>README có mục Giới hạn và ghi phần chưa chạy.</li>
+  </ul>
+</div></section>
+</body>
+</html>
