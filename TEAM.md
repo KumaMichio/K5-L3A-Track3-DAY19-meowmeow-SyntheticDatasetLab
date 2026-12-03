@@ -30,7 +30,7 @@ Vai do nhóm tự chia theo hai phần của lab:
 
 | STT | Họ và tên | MSSV | Vai |
 | --: | --------- | ---- | --- |
-|   1 |           |      |     |
+|   1 | Phan Sỹ Hùng | 2A202603420 | Environment, Verifier, Dataset và README |
 |   2 |           |      |     |
 |   3 |           |      |     |
 
@@ -38,7 +38,7 @@ Vai do nhóm tự chia theo hai phần của lab:
 
 Mỗi thành viên tự viết một mục bên dưới (chép mẫu, đổi tiêu đề thành họ tên không dấu và MSSV, ví dụ `## NguyenVanAn-20241234`).
 
-## PhanSyHung-MSSV
+## PhanSyHung-2A202603420
 
 ### Phần việc phụ trách
 
