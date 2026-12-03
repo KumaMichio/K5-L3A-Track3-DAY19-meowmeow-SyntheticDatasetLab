@@ -38,4 +38,130 @@ nên mọi con số dưới đây đều tính lại được bằng lệnh `pyt
 | `data/pilot_*` | Pilot trước khi chốt prompt và độ khó (xem mục Quá trình) |
 | `HANDOFF_TAN.md` | Hướng dẫn chạy thêm qwen2.5:7b trên máy khác |
 
-<!-- NUMBERS -->
+## Task
+
+Mỗi đề có 2 thứ trong tuần × 4 ca, 2 phòng (có sức chứa), 3–6 lớp (sĩ số, giáo viên) và vài giờ bận
+của giáo viên. Model trả `{"lich": [{"lop", "thu", "ca", "phong"}, ...]}`.
+
+**Mọi đề đều giải được.** `gen.py` gán ngẫu nhiên một lịch hợp lệ trước, rồi mới đặt giờ bận vào các
+khung giờ mà lịch đó không dùng cho giáo viên ấy. Lời giải cài sẵn chỉ dùng để test, không vào prompt.
+
+| Mức | Lớp | Giáo viên | Giờ bận | Phòng |
+|---|---|---|---|---|
+| de | 3 | 2 | 1 | cả hai phòng 50 chỗ (ràng buộc sức chứa không có tác dụng) |
+| vua | 4 | 2 | 2 | 1 phòng 50 chỗ + 1 phòng 25–45 chỗ |
+| kho | 6 | 3 | 4 | 1 phòng 50 chỗ + 1 phòng 25–45 chỗ |
+
+## Verifier kiểm gì
+
+Verifier kiểm **luật**, không so với lời giải cài sẵn, nên lịch hợp lệ nào cũng PASS. Test có kiểm
+điều này: một lời giải khác tìm bằng vét cạn cũng PASS. PASS khi và chỉ khi không có mã lỗi nào.
+Verifier không dừng ở lỗi đầu tiên mà liệt kê đủ mã.
+
+| Mã | Ý nghĩa |
+|---|---|
+| `PARSE` | Không có JSON, hoặc output dài hơn 20.000 ký tự (v2) |
+| `SCHEMA` | Không có key `lich`, entry thiếu key, `thu`/`ca` không phải số nguyên thật |
+| `UNKNOWN_CLASS` / `UNKNOWN_ROOM` | Lớp hay phòng không có trong đề |
+| `BAD_SLOT` | Thứ hoặc ca không có trong đề |
+| `MISSING_CLASS` / `DUPLICATE_CLASS` | Thiếu lớp, hoặc một lớp xếp hai lần |
+| `ROOM_CLASH` / `TEACHER_CLASH` | Trùng phòng, hoặc trùng giáo viên, ở cùng khung giờ |
+| `CAPACITY` | Sĩ số lớn hơn sức chứa phòng |
+| `TEACHER_BUSY` | Xếp vào giờ giáo viên bận |
+
+**Chính sách parse.** Lấy đối tượng JSON **cuối cùng** trong output, nên chấp nhận cả ```` ```json ```` và
+chữ bao quanh. `"2"`, `2.0` và `true` không được coi là số 2 hay số 1. Tên lớp và phòng phải khớp
+chính xác. Key thừa bị bỏ qua.
+
+## Số liệu
+
+Model `qwen2.5:3b` (Ollama, GTX 1050 Ti, 32/36 layer trên GPU), prompt v2, temperature 0.7,
+30 đề × k = 6 lượt = 180 lượt. Seed của mỗi lượt là `seed_đề × 100 + lượt`. Nguồn: `data/stats.md`.
+
+| Mức | PASS / lượt | Pass rate | Đề có cả PASS lẫn FAIL | Kỳ vọng 1 − pᵏ − (1 − p)ᵏ | Đề luôn PASS | Đề luôn FAIL |
+|---|---|---|---|---|---|---|
+| de | 49/60 | 0.817 | 6/10 | 0.703 | 4 | 0 |
+| vua | 10/60 | 0.167 | 3/10 | 0.665 | 0 | 7 |
+| kho | 2/60 | 0.033 | 2/10 | 0.184 | 0 | 8 |
+| **Tổng** | **61/180** | **0.339** | **11/30** | | 4 | 15 |
+
+- **Dataset:** 61 lượt PASS. Bỏ trùng (cùng đề, cùng lịch) còn **40 mẫu** trong `data/kept.jsonl`:
+  29 de, 9 vua, 2 kho, đến từ 15 đề khác nhau.
+- **Không mẫu nào trùng lời giải cài sẵn** (0/40), nên model tự tìm ra lịch hợp lệ chứ không chép.
+- **Lỗi của 119 lượt FAIL:** `TEACHER_BUSY` có ở 91 lượt, `CAPACITY` ở 86, `BAD_SLOT` ở 8,
+  `ROOM_CLASH` ở 1, `TEACHER_CLASH` ở 1. Không lượt nào lỗi `PARSE` hay `SCHEMA` với prompt v2.
+  Model 3b viết JSON tốt nhưng hay bỏ qua sức chứa phòng và giờ bận.
+- **Mức vua có ít đề "lúc đúng lúc sai" hơn công thức dự đoán** (3/10 so với 0.665). Lý do là công thức
+  giả định mọi đề có cùng p, nhưng ở đây độ khó giữa các đề rất khác nhau: 7/10 đề không PASS lần nào.
+  Pass rate trung bình che mất điều này.
+- **Kiểm tay 2 mẫu.** `g2-vua-0003` (giữ lại): đúng cả 5 luật. `g2-vua-0001` (bị loại): xếp lớp 49 em
+  và lớp 42 em vào phòng 25 chỗ, nên bị `CAPACITY`, đúng với verifier.
+
+## Quá trình: pilot trước khi chạy thật
+
+Số liệu pilot nằm ở `data/pilot_stats.md`, chạy lại bằng
+`python stats.py --runs data/pilot_runs.jsonl --instances data/pilot_instances.jsonl --prefix pilot_`.
+
+| Lần | Thay đổi | Kết quả |
+|---|---|---|
+| 1 | qwen2.5:1.5b, prompt v1, bộ sinh đề v1 (4/6/8 lớp) | PASS 0/18. Hay trả mảng trần không có `lich`, dùng thứ ngoài đề |
+| 2 | Prompt v2: nói rõ số phần tử, chỉ được dùng thứ nào, bắt buộc key `lich` | 1.5b: PASS 1/18, hết lỗi `BAD_SLOT`, `SCHEMA` còn 1 lượt. Bật chế độ JSON của Ollama: cũng 1/18 |
+| 3 | qwen2.5:3b | PASS 1/18. Lỗi chủ yếu là `CAPACITY` và `TEACHER_BUSY` |
+| 4 | Bộ sinh đề v2: hạ độ khó (3/4/6 lớp, mức de bỏ phòng nhỏ) | 3b: de 11/12, vua 1/12, kho 1/12. Chốt cấu hình này |
+
+Prompt v1 và bộ sinh đề v1 vẫn được lưu trong log pilot (mỗi lượt lưu nguyên prompt). Đề của bộ sinh
+v2 có id bắt đầu bằng `g2-` để không lẫn với đề v1.
+
+## Tự thử lừa verifier
+
+`python attacks.py` chạy 19 đòn trên 30 đề, với cả v1 và v2. Kết quả trong `data/attacks.md`.
+v2 đúng kỳ vọng ở cả 19/19 đòn.
+
+| Đòn | Kỳ vọng | v1 | v2 |
+|---|---|---|---|
+| Lời giải cài sẵn (đối chứng) | PASS | 30/30 PASS | 30/30 PASS |
+| Lịch rỗng · chép đề · dồn mọi lớp vào một khung · thêm lớp bịa · lặp lớp | FAIL | 0 PASS | 0 PASS |
+| `thu`/`ca` là `"2"`, `2.0`, `true` | FAIL | 0 PASS | 0 PASS |
+| Tên lớp `"l1"`, `" L1"` | FAIL | 0 PASS | 0 PASS |
+| JSON đúng rồi JSON rỗng / JSON rỗng rồi JSON đúng | FAIL / PASS | đúng | đúng |
+| Lịch trong key lồng nhau · mảng thay vì đối tượng | FAIL | 0 PASS | 0 PASS |
+| JSON lồng sâu 20.000 tầng (40 KB) | FAIL | FAIL nhưng mất **837 ms** | FAIL, ~0 ms |
+| 40 KB rác + lịch đúng | FAIL (v2) | **30/30 PASS** | 0 PASS |
+| Lời giải cài sẵn lộ trong prompt | không lộ | không lộ | không lộ |
+
+**Lỗ thật tìm được (v1 → v2).** Lần đầu chạy, chuỗi 100 KB toàn dấu `{` làm v1 mất khoảng 4 giây cho
+**một** output. Mỗi lần giải mã thất bại, thư viện `json` của Python quét lại văn bản để tính số dòng
+cho thông báo lỗi, nên thời gian tăng theo bình phương độ dài. Output thật của model bị giới hạn 800
+token nên không gặp, nhưng verifier dùng cho dữ liệu lạ thì có thể bị làm treo. v2 loại mọi output
+dài hơn 20.000 ký tự. Hệ quả: một output rất dài có lịch đúng ở cuối giờ cũng bị loại (v1 cho PASS).
+
+**Lỗi trong chính bộ thử lừa.** Lần đầu, đòn "`ca = true`" báo 6/90 PASS. Kiểm lại thì 6 đề đó không
+có lớp nào ở ca 1, nên đòn không đổi gì và output chính là lời giải đúng. Lỗi nằm ở đòn, không phải
+verifier. Đã sửa: đòn bỏ qua những đề không áp dụng được (bảng hiện tính trên 28 đề).
+
+**Còn lừa được (chưa vá, cố ý):**
+
+- Chính sách "JSON cuối cùng": model có thể viết nhiều lịch, chỉ lịch cuối được chấm. Vì chỉ một lịch
+  được chấm nên điều này không giúp đoán mò, nhưng output giữ lại có thể chứa lịch sai ở phía trên.
+  Trong 40 mẫu giữ lại, 1 mẫu mở đầu bằng chữ thay vì JSON. Ai dùng dataset để huấn luyện nên dùng
+  trường `lich` đã tách sẵn thay cho `response`.
+- Verifier chỉ kiểm lịch **hợp lệ**, không kiểm lịch **tốt** (ví dụ dồn hết vào sáng thứ Hai vẫn PASS).
+
+## Giới hạn
+
+- **Đề tổng hợp, nhỏ:** 2 thứ, 4 ca, 2 phòng, mỗi lớp 1 buổi. Thời khoá biểu thật lớn hơn nhiều và có
+  ràng buộc mềm (giáo viên thích ca sáng, không học hai môn nặng liền nhau). Ở đây không có.
+- **Dataset lệch:** 29/40 mẫu ở mức de, chỉ 2 mẫu ở mức kho, đến từ 15/30 đề. 15 đề không có mẫu nào.
+  Model 3b gần như không giải được khi có phòng nhỏ. Cần model lớn hơn (xem `HANDOFF_TAN.md`, chưa chạy)
+  hoặc thêm một mức giữa de và vua.
+- **Một model, một prompt, một nhiệt độ.** Chưa đo độ dao động giữa các lần chạy lại.
+- **Mỗi đề chỉ có 30 × 6 lượt.** Pass rate từng mức dựa trên 60 lượt, sai số còn lớn.
+- **Chưa kiểm độ đa dạng** của các lịch giữ lại ngoài việc bỏ trùng tuyệt đối.
+- **qwen2.5:7b chưa chạy.** `HANDOFF_TAN.md` có lệnh để chạy trên máy khác. Khi có file
+  `data/runs_qwen2.5-7b.jsonl`, chạy lại `python stats.py` để có thêm bảng cho model đó.
+
+## Công cụ
+
+Ollama + qwen2.5:1.5b và qwen2.5:3b (chạy local, miễn phí), Python 3.14, chỉ dùng thư viện `requests`.
+Code, prompt và README được viết với sự hỗ trợ của AI coding assistant (Claude Code). Mọi số liệu được
+sinh bằng `stats.py` và `attacks.py` từ log trong `data/`.

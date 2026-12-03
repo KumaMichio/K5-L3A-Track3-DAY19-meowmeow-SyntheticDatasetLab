@@ -2,7 +2,7 @@
 
 File log: data/pilot_runs.jsonl
 
-## qwen2.5:1.5b  (prompt v1, chế độ JSON: tắt, nhiệt độ 0.7)
+## qwen2.5:1.5b  (prompt v1, chế độ JSON: tắt, nhiệt độ 0.7, bộ sinh đề v1)
 
 - Số đề: 9, số lượt: 18, trung bình 8.4 giây/lượt
 - PASS: 0/18 = 0.000
@@ -26,7 +26,7 @@ File log: data/pilot_runs.jsonl
 
 FAIL: 18 lượt. Một lượt FAIL có thể có nhiều mã, nên cột giữa cộng lại lớn hơn.
 
-## qwen2.5:1.5b  (prompt v2, chế độ JSON: json, nhiệt độ 0.7)
+## qwen2.5:1.5b  (prompt v2, chế độ JSON: json, nhiệt độ 0.7, bộ sinh đề v1)
 
 - Số đề: 9, số lượt: 18, trung bình 7.6 giây/lượt
 - PASS: 1/18 = 0.056
@@ -49,7 +49,7 @@ FAIL: 18 lượt. Một lượt FAIL có thể có nhiều mã, nên cột giữ
 
 FAIL: 17 lượt. Một lượt FAIL có thể có nhiều mã, nên cột giữa cộng lại lớn hơn.
 
-## qwen2.5:1.5b  (prompt v2, chế độ JSON: tắt, nhiệt độ 0.7)
+## qwen2.5:1.5b  (prompt v2, chế độ JSON: tắt, nhiệt độ 0.7, bộ sinh đề v1)
 
 - Số đề: 9, số lượt: 18, trung bình 8.4 giây/lượt
 - PASS: 1/18 = 0.056
@@ -73,7 +73,7 @@ FAIL: 17 lượt. Một lượt FAIL có thể có nhiều mã, nên cột giữ
 
 FAIL: 17 lượt. Một lượt FAIL có thể có nhiều mã, nên cột giữa cộng lại lớn hơn.
 
-## qwen2.5:3b  (prompt v2, chế độ JSON: tắt, nhiệt độ 0.7)
+## qwen2.5:3b  (prompt v2, chế độ JSON: tắt, nhiệt độ 0.7, bộ sinh đề v1)
 
 - Số đề: 9, số lượt: 18, trung bình 10.6 giây/lượt
 - PASS: 1/18 = 0.056
@@ -93,7 +93,7 @@ FAIL: 17 lượt. Một lượt FAIL có thể có nhiều mã, nên cột giữ
 
 FAIL: 17 lượt. Một lượt FAIL có thể có nhiều mã, nên cột giữa cộng lại lớn hơn.
 
-## qwen2.5:3b  (prompt v2, chế độ JSON: tắt, nhiệt độ 0.7)
+## qwen2.5:3b  (prompt v2, chế độ JSON: tắt, nhiệt độ 0.7, bộ sinh đề v2)
 
 - Số đề: 12, số lượt: 36, trung bình 8.7 giây/lượt
 - PASS: 13/36 = 0.361
