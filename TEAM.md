@@ -38,6 +38,37 @@ Vai do nhóm tự chia theo hai phần của lab:
 
 Mỗi thành viên tự viết một mục bên dưới (chép mẫu, đổi tiêu đề thành họ tên không dấu và MSSV, ví dụ `## NguyenVanAn-20241234`).
 
+## PhanSyHung-MSSV
+
+### Phần việc phụ trách
+
+Cả phần 1 (environment, verifier) và phần 2 (sinh, chấm, lọc), cùng README. Toàn bộ thư mục
+`lab19_tkb/`, trừ lượt chạy qwen2.5:7b (giao cho Tân theo `lab19_tkb/HANDOFF_TAN.md`).
+
+### Đóng góp cụ thể
+
+- **Environment:** `gen.py` sinh đề xếp thời khoá biểu theo seed, 3 mức khó, có lời giải cài sẵn nên
+  đề nào cũng giải được. `prompt.py` dựng prompt tiếng Việt, không đưa lời giải vào.
+- **Verifier:** `verify.py` kiểm 5 luật (mỗi lớp đúng 1 lần, không trùng phòng, không trùng giáo viên,
+  đủ sức chứa, tránh giờ bận), cùng các kiểm tra parse và định dạng. Trả PASS/FAIL kèm 11 mã lỗi.
+  `test_verify.py` kiểm: lời giải cài sẵn PASS, lời giải khác tìm bằng vét cạn cũng PASS, từng mã lỗi bắt đúng.
+- **Thử lừa verifier:** `attacks.py` có 19 đòn, như lịch rỗng, lớp bịa, `thu: true`, hai khối JSON,
+  JSON lồng sâu. Lỗ tìm được: verifier v1 mất khoảng 4 giây cho một chuỗi 100 KB toàn dấu `{`, do thư
+  viện `json` quét lại văn bản mỗi lần giải mã lỗi. Đã vá ở v2 bằng giới hạn 20.000 ký tự. v2 đúng
+  kỳ vọng ở 19/19 đòn. Cũng tìm ra và sửa một lỗi trong chính bộ thử lừa (đòn `ca = true` không áp
+  dụng được ở 6 đề nên báo PASS giả).
+- **Dataset:** pilot 4 lần để chốt prompt và độ khó (qwen2.5:1.5b và 3b). Sau đó chạy qwen2.5:3b trên
+  30 đề × 6 lượt = 180 lượt. 61 lượt PASS, bỏ trùng còn 40 mẫu. Lỗi chính của các lượt bị loại là
+  `TEACHER_BUSY` (91/119) và `CAPACITY` (86/119).
+- **AI coding assistant:** code, prompt và README được viết với sự hỗ trợ của Claude Code.
+
+### Bằng chứng
+
+- Commit: `76af603` (code, verifier, thử lừa, pilot), `2a8ee40` (lượt chạy 3b, dataset, README).
+- Tính lại số liệu: `cd lab19_tkb && python test_verify.py && python attacks.py && python stats.py`.
+  Lệnh cuối in ra 180 lượt, 61 PASS, 40 mẫu giữ lại (khớp `data/stats.md`).
+- Chưa chạy: qwen2.5:7b (máy GTX 1050 Ti 4 GB không đủ). Đã ghi trong README, mục Giới hạn.
+
 ## HoVaTen-MSSV
 
 ### Phần việc phụ trách
