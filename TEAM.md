@@ -93,6 +93,7 @@ nhật `data/kept.jsonl`, `data/rejected_samples.jsonl`, `data/stats.md`, `READM
 
 ### Bằng chứng
 
+- Commit: `815f431` (lượt chạy 7b, dataset, README, TEAM.md).
 - File log thô: `lab19_tkb/data/runs_qwen2.5-7b.jsonl` (180 dòng, mỗi dòng có prompt, output, seed, thời gian).
 - Tính lại số liệu: `cd lab19_tkb && python stats.py`. Phần qwen2.5:7b in ra 180 lượt, 75 PASS,
   34 mẫu giữ lại; tổng dataset 74 mẫu (khớp `data/stats.md` và README).
